@@ -1,12 +1,13 @@
-# Cenco · Website
+# Cenco · Website redesign proposal
 
-Website for **Cenco**, a promotional products and corporate merchandising company in
-La Laguna (Tenerife). Built with plain **HTML, CSS and JavaScript**, with no frameworks
-and no build step, and published on GitHub Pages.
+Redesign proposal for the website of **Cenco**, a promotional products and corporate
+merchandising company in La Laguna (Tenerife). Built with plain **HTML, CSS and JavaScript**,
+with no frameworks and no build step.
 
-🌐 **Live:** https://sprombash.github.io/Cenco-Website/
+🌐 **Demo:** https://sprombash.github.io/Cenco-Website/
 
-> Real client project, published with the company's permission.
+> Personal proposal, not deployed: the company's live website is still the original one.
+> This demo is hosted on GitHub Pages only to show the work.
 
 ## Before / after
 
