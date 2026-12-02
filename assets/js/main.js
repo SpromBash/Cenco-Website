@@ -138,7 +138,7 @@
       val('cantidad') && `• Unidades: ${val('cantidad')}`,
     ].filter(Boolean);
     const text = ['Hola, me gustaría pedir un presupuesto.', '', ...details, '', val('mensaje')].join('\n');
-    window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(text)}`, '_blank', 'noopener');
+    window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(text)}`, '_blank', 'noopener,noreferrer');
   });
 
   /*=============== HORARIO: ¿ABIERTO AHORA? (hora de Canarias) ===============*/
