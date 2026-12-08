@@ -1,0 +1,444 @@
+---
+// Portada de Cenco. Estándar del sector (listón: Makito, Stricker): producto real primero,
+// referencia visible y cada camino termina en un presupuesto ya identificado.
+import { Image } from "astro:assets";
+import Base from "../layouts/Base.astro";
+import Button from "../components/Button.astro";
+import OpeningHours from "../components/OpeningHours.astro";
+import MapEmbed from "../components/MapEmbed.astro";
+import StickyCta from "../components/StickyCta.astro";
+import { localBusiness } from "../lib/schema";
+import { site } from "../site";
+import { whatsappLink, telLink } from "../lib/helpers";
+import { works, howWeWork, catalogs, catalogGroups, productTypes } from "../data/content";
+import articulos from "../assets/articulos.webp";
+import cartel from "../assets/cartel.webp";
+
+const wa = whatsappLink()!;
+const count = (g: string) => catalogs.filter((c) => c.group === g).length;
+const ld = localBusiness({ areaServed: "Tenerife", telephone: ["+34922266122", "+34922315926"] });
+---
+<Base jsonLd={ld} title="Artículos publicitarios con tu logo en Tenerife" description={site.description}>
+  <!-- HERO: qué hacemos + producto real + presupuesto -->
+  <section class="hero">
+    <div class="container-page hero__grid">
+      <div class="hero__copy">
+        <h1>Artículos publicitarios con tu logo, en Tenerife</h1>
+        <p class="hero__lead">Bolsas, textil, tazas, llaveros, agendas… Te ayudamos a elegir el artículo, lo personalizamos con tu marca y lo recoges en La Laguna.</p>
+        <div class="hero__actions">
+          <Button href="#presupuesto" size="lg">Pide presupuesto</Button>
+          <Button href="#trabajos" variant="secondary" size="lg">Ver trabajos hechos</Button>
+        </div>
+        <p class="hero__contact">O llámanos: <a href={telLink()}>{site.phone}</a> · WhatsApp <a href={wa} target="_blank" rel="noopener noreferrer">639 687 333</a></p>
+      </div>
+      <div class="hero__visual">
+        <Image src={articulos} alt="Botella, termo, bolígrafos, libreta, gafas de sol, mochila y camisetas personalizables" widths={[420, 600]} sizes="(min-width: 900px) 34rem, 90vw" loading="eager" fetchpriority="high" class="hero__img" />
+        <Image src={cartel} alt="Me ves, luego existo. ¿Te ven a ti?" width={180} class="hero__cartel" />
+      </div>
+    </div>
+    <nav class="container-page cats" aria-label="Tipos de producto">
+      <ul>
+        {catalogGroups.map((g) => (
+          <li><a href="#catalogos" data-goto-filter={g}>{g === "Más" ? "Dulces, tecnología y bolsas" : g}</a></li>
+        ))}
+        <li><a href="#trabajos">Trabajos hechos</a></li>
+      </ul>
+    </nav>
+  </section>
+
+  <!-- TRABAJOS HECHOS: la prueba principal -->
+  <section id="trabajos" class="section">
+    <div class="container-page">
+      <div class="head">
+        <h2>Trabajos que ya hemos hecho</h2>
+        <p class="head__lead">Artículos reales personalizados para clientes de Tenerife. Pulsa en uno para verlo grande, o pide algo parecido con su referencia.</p>
+      </div>
+      <ul class="works" data-gallery>
+        {works.map((w, i) => (
+          <li class="work">
+            <button type="button" class="work__img" data-open={i} aria-label={`Ampliar: ${w.name}`}>
+              <Image src={w.img} alt={w.alt} widths={[240, 400]} sizes="(min-width: 1024px) 17rem, 45vw" loading="lazy" data-full={w.img.src} />
+            </button>
+            <div class="work__body">
+              <h3>{w.name}</h3>
+              <p class="ref">Ref. {w.ref}</p>
+              <a class="work__ask" href="#presupuesto" data-prefill-type={w.type} data-prefill-ref={`${w.ref} · ${w.name}`}>Quiero algo así</a>
+            </div>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <!-- CÓMO TRABAJAMOS: los 4 datos que deciden la compra (todos de ejemplo) -->
+  <section id="como-trabajamos" class="section bg-surface">
+    <div class="container-page">
+      <div class="head">
+        <h2>Cómo trabajamos</h2>
+        <p class="head__lead">Lo que necesitas saber antes de pedir.</p>
+      </div>
+      <dl class="facts">
+        {howWeWork.map((f) => (
+          <div class="fact">
+            <dt>{f.label}</dt>
+            <dd class="fact__value">{f.value}</dd>
+            <dd class="fact__note">{f.note}</dd>
+            {f.example && <dd><span class="example">Dato de ejemplo</span></dd>}
+          </div>
+        ))}
+      </dl>
+    </div>
+  </section>
+
+  <!-- CATÁLOGOS de proveedores: secundarios, con puente al presupuesto -->
+  <section id="catalogos" class="section">
+    <div class="container-page">
+      <div class="head">
+        <h2>Catálogos de proveedores</h2>
+        <p class="head__lead">Miles de artículos que podemos personalizar. Se abren en la web de cada proveedor: <strong>apunta la referencia</strong> del artículo que te guste y pídenos presupuesto.</p>
+      </div>
+      <div class="filters" role="group" aria-label="Filtrar catálogos">
+        <button type="button" class="filter" data-filter="todos" aria-pressed="true">Todos <span>{catalogs.length}</span></button>
+        {catalogGroups.map((g) => (
+          <button type="button" class="filter" data-filter={g} aria-pressed="false">{g === "Más" ? "Dulces, tecnología y bolsas" : g} <span>{count(g)}</span></button>
+        ))}
+      </div>
+      <ul class="cats-list" data-catalogs>
+        {catalogs.map((c) => (
+          <li class="cat" data-group={c.group}>
+            <div class="cat__text">
+              <h3>{c.title}</h3>
+              <p class="cat__src">{c.group === "Más" ? c.type : c.group} · se abre en {c.source}</p>
+            </div>
+            <div class="cat__actions">
+              <a href={c.href} target="_blank" rel="noopener noreferrer" class="cat__open">Ver catálogo<span aria-hidden="true"> ↗</span><span class="sr-only"> (se abre en otra pestaña)</span></a>
+              <a href="#presupuesto" class="cat__ask" data-prefill-type={c.type} data-prefill-ref={`Catálogo: ${c.title}`}>Pedir presupuesto</a>
+            </div>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <!-- PRESUPUESTO: banda oscura, el único bloque de este color -->
+  <section id="presupuesto" class="section quote">
+    <div class="container-page quote__grid">
+      <div class="quote__intro">
+        <h2>Pide presupuesto</h2>
+        <p>Dinos qué, cuántas unidades y para cuándo. Al enviar se abre tu WhatsApp o tu correo con el mensaje ya escrito; nosotros no guardamos tus datos.</p>
+        <ol class="steps">
+          <li>Rellena lo que sepas</li>
+          <li>Envíalo por WhatsApp o correo</li>
+          <li>Te respondemos con precio y prueba de tu logo</li>
+        </ol>
+        <p class="quote__alt">¿Prefieres hablar? <a href={telLink()}>{site.phone}</a> · <a href={telLink(site.phone2)}>{site.phone2}</a></p>
+      </div>
+      <form class="form" id="quote-form" novalidate data-wa={site.whatsapp} data-email={site.email}>
+        <p class="form__summary" role="alert" data-summary hidden></p>
+        <div class="form__row">
+          <div class="field">
+            <label for="f-nombre">Nombre <span aria-hidden="true">*</span></label>
+            <input id="f-nombre" name="nombre" autocomplete="name" required maxlength="80" aria-describedby="e-nombre" />
+            <p class="field__error" id="e-nombre"></p>
+          </div>
+          <div class="field">
+            <label for="f-empresa">Empresa</label>
+            <input id="f-empresa" name="empresa" autocomplete="organization" maxlength="80" />
+          </div>
+        </div>
+        <div class="form__row">
+          <div class="field">
+            <label for="f-tipo">Tipo de producto <span aria-hidden="true">*</span></label>
+            <select id="f-tipo" name="tipo" required aria-describedby="e-tipo">
+              <option value="">Elige una opción</option>
+              {productTypes.map((t) => <option>{t}</option>)}
+            </select>
+            <p class="field__error" id="e-tipo"></p>
+          </div>
+          <div class="field">
+            <label for="f-ref">Referencia o catálogo</label>
+            <input id="f-ref" name="ref" maxlength="120" aria-describedby="h-ref" />
+            <p class="field__hint" id="h-ref">Si viste el artículo en un catálogo, copia aquí su referencia.</p>
+          </div>
+        </div>
+        <div class="form__row">
+          <div class="field">
+            <label for="f-uds">Unidades aproximadas</label>
+            <input id="f-uds" name="uds" type="number" min="1" step="1" inputmode="numeric" aria-describedby="e-uds" />
+            <p class="field__error" id="e-uds"></p>
+          </div>
+          <div class="field">
+            <label for="f-fecha">¿Para cuándo lo necesitas?</label>
+            <input id="f-fecha" name="fecha" type="date" />
+          </div>
+        </div>
+        <div class="field">
+          <label for="f-msg">¿Qué necesitas? <span aria-hidden="true">*</span></label>
+          <textarea id="f-msg" name="msg" rows="4" required minlength="10" maxlength="1000" placeholder="Ej.: 200 bolsas de tela con nuestro logo a una tinta, para una feria." aria-describedby="e-msg"></textarea>
+          <p class="field__error" id="e-msg"></p>
+        </div>
+        <div class="form__actions">
+          <button type="submit" class="btn-send" data-via="wa">
+            <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm5.3 14.1c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.3-.7-2.8-1.1-4.5-3.9-4.7-4.1-.1-.2-1.1-1.5-1.1-2.9s.7-2.1 1-2.4c.3-.3.6-.3.8-.3h.6c.2 0 .4 0 .6.5l.9 2.1c.1.2.1.4 0 .5l-.4.6-.4.4c-.1.2-.3.3-.1.6.2.3.8 1.3 1.6 2.1 1.1 1 2 1.3 2.3 1.4.3.1.5.1.6-.1l.9-1.1c.2-.3.4-.2.7-.1l2 1c.3.1.5.2.5.3.1.1.1.7-.1 1.3Z"/></svg>
+            Enviar por WhatsApp
+          </button>
+          <button type="submit" class="btn-send btn-send--alt" data-via="mail">Enviar por correo</button>
+        </div>
+        <p class="form__done" data-done role="status"></p>
+      </form>
+    </div>
+  </section>
+
+  <!-- CONTACTO + quiénes somos con hechos -->
+  <section id="contacto" class="section">
+    <div class="container-page contact">
+      <div>
+        <h2>Ven a vernos a La Laguna</h2>
+        <p class="contact__about">Cenco es un taller de artículos publicitarios en Las Gavias, frente al Colegio Luther King. Hemos personalizado desde puzzles para la Reserva Marina del Mar de Las Calmas hasta toallas prensadas y llaveros metálicos. <span class="example">Años en activo y clientes: dato pendiente</span></p>
+        <address class="contact__addr">
+          {site.address.street}<br />
+          (frente al Colegio Luther King)<br />
+          {site.address.postalCode} La Laguna, Tenerife
+        </address>
+        <ul class="contact__list">
+          <li><span>Teléfono</span> <a href={telLink()}>{site.phone}</a> · <a href={telLink(site.phone2)}>{site.phone2}</a></li>
+          <li><span>WhatsApp</span> <a href={wa} target="_blank" rel="noopener noreferrer">639 687 333</a></li>
+          <li><span>Correo</span> <a href={`mailto:${site.email}`}>{site.email}</a> <span class="example">Ejemplo</span></li>
+        </ul>
+        <div class="contact__hours"><OpeningHours /></div>
+      </div>
+      <div class="contact__map"><MapEmbed /></div>
+    </div>
+  </section>
+
+  <!-- Visor de trabajos -->
+  <dialog class="lb" data-lightbox aria-label="Trabajo ampliado">
+    <figure>
+      <img src={works[0].img.src} alt={works[0].alt} data-lb-img width="800" height="800" />
+      <figcaption><span data-lb-cap></span> <span class="lb__count" data-lb-count></span></figcaption>
+    </figure>
+    <button type="button" class="lb__btn lb__prev" data-lb-prev aria-label="Anterior"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg></button>
+    <button type="button" class="lb__btn lb__next" data-lb-next aria-label="Siguiente"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button>
+    <button type="button" class="lb__btn lb__close" data-lb-close aria-label="Cerrar"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+  </dialog>
+
+  <StickyCta slot="after" primary={{ label: "Presupuesto", href: "#presupuesto" }} secondary={{ label: "Llamar", href: telLink()! }} />
+</Base>
+
+<style>
+  /* Hero */
+  .hero { padding-block: clamp(2rem, 5vw, 4.5rem) 0; }
+  .hero__grid { display: grid; gap: 2.5rem; align-items: center; }
+  @media (min-width: 900px) { .hero__grid { grid-template-columns: 1.05fr 1fr; gap: 3.5rem; } }
+  .hero h1 { font-size: clamp(2.2rem, 5.2vw, 4.1rem); line-height: 1.02; max-width: 14ch; }
+  .hero__lead { margin-top: 1.25rem; font-size: var(--step-1); color: var(--color-text-muted); max-width: 40ch; }
+  .hero__actions { margin-top: 2rem; display: flex; flex-wrap: wrap; gap: .75rem; }
+  .hero__contact { margin-top: 1.25rem; font-size: var(--step--1); color: var(--color-text-muted); }
+  .hero__contact a { color: var(--color-accent-text); font-weight: 600; }
+  .hero__visual { position: relative; background: var(--color-surface); border-radius: var(--radius-lg); padding: clamp(1.25rem, 3vw, 2.5rem); }
+  .hero__img { width: 100%; height: auto; }
+  .hero__cartel { position: absolute; right: -.5rem; bottom: -1.25rem; width: clamp(96px, 22%, 150px); height: auto; background: var(--color-accent); border-radius: var(--radius-sm); padding: .6rem; box-shadow: var(--shadow-md); transform: rotate(-4deg); }
+
+  .cats { margin-top: clamp(2.5rem, 5vw, 4rem); border-block: 1px solid var(--color-border); }
+  .cats ul { display: flex; gap: 0; overflow-x: auto; scrollbar-width: none; }
+  .cats a { display: flex; align-items: center; min-height: 3.5rem; padding-inline: 1.1rem; white-space: nowrap; font-weight: 600; text-decoration: none; color: var(--color-text); border-right: 1px solid var(--color-border); }
+  .cats li:first-child a { padding-left: 0; }
+  .cats a:hover { color: var(--color-accent-text); }
+
+  /* Cabeceras de sección */
+  .head { display: grid; gap: .75rem; margin-bottom: clamp(1.75rem, 3.5vw, 2.75rem); }
+  @media (min-width: 900px) { .head { grid-template-columns: 1fr 1fr; align-items: end; gap: 3rem; } }
+  .head__lead { color: var(--color-text-muted); max-width: 52ch; }
+  .head__lead strong { color: var(--color-text); }
+
+  /* Trabajos */
+  .works { display: grid; grid-template-columns: repeat(2, 1fr); gap: clamp(.75rem, 2vw, 1.5rem); }
+  @media (min-width: 720px) { .works { grid-template-columns: repeat(3, 1fr); } }
+  @media (min-width: 1024px) { .works { grid-template-columns: repeat(4, 1fr); } }
+  .work { display: flex; flex-direction: column; }
+  .work__img { position: relative; display: block; width: 100%; aspect-ratio: 1; background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-md); cursor: zoom-in; transition: border-color var(--duration-fast) var(--ease-out); }
+  .work__img img { position: absolute; inset: 12%; width: 76%; height: 76%; object-fit: contain; mix-blend-mode: multiply; transition: transform var(--duration-base) var(--ease-out); }
+  .work__img:hover { border-color: var(--color-accent); }
+  @media (prefers-reduced-motion: no-preference) { .work__img:hover img { transform: scale(1.05); } }
+  .work__body { padding-top: .8rem; display: grid; gap: .2rem; }
+  .work h3 { font-size: var(--step-0); line-height: 1.25; font-weight: 600; letter-spacing: 0; font-family: var(--font-body); }
+  .ref { font-family: var(--font-mono); font-size: var(--step--1); color: var(--color-text-muted); font-variant-numeric: tabular-nums; }
+  .work__ask { justify-self: start; margin-top: .35rem; display: inline-flex; align-items: center; min-height: 2.75rem; font-weight: 600; color: var(--color-accent-text); text-underline-offset: .25em; }
+
+  /* Cómo trabajamos */
+  .facts { display: grid; gap: 1px; background: var(--color-border); border: 1px solid var(--color-border); border-radius: var(--radius-md); overflow: hidden; }
+  @media (min-width: 640px) { .facts { grid-template-columns: repeat(2, 1fr); } }
+  @media (min-width: 1024px) { .facts { grid-template-columns: repeat(4, 1fr); } }
+  .fact { background: var(--color-bg); padding: clamp(1.25rem, 2.5vw, 1.75rem); display: grid; gap: .4rem; align-content: start; }
+  .fact dt { font-size: var(--step--1); font-weight: 600; color: var(--color-text-muted); }
+  .fact__value { font-family: var(--font-display); font-weight: 700; font-size: var(--step-2); line-height: 1.15; }
+  .fact__note { color: var(--color-text-muted); font-size: var(--step--1); text-wrap: pretty; }
+  .example { display: inline-block; margin-top: .3rem; padding: .1rem .55rem; border: 1px dashed var(--color-text-muted); border-radius: var(--radius-pill); font-size: .75rem; font-weight: 600; color: var(--color-text-muted); white-space: nowrap; }
+
+  /* Catálogos */
+  .filters { display: flex; flex-wrap: wrap; gap: .5rem; margin-bottom: 1.5rem; }
+  .filter { min-height: 2.75rem; padding-inline: 1rem; border: 1px solid var(--color-border); border-radius: var(--radius-pill); font-weight: 600; background: var(--color-bg); cursor: pointer; }
+  .filter span { margin-left: .3rem; color: var(--color-text-muted); font-variant-numeric: tabular-nums; }
+  .filter[aria-pressed="true"] { background: var(--color-accent); border-color: var(--color-accent); color: var(--color-on-accent); }
+  .filter[aria-pressed="true"] span { color: inherit; opacity: .8; }
+  .cats-list { border-top: 1px solid var(--color-border); }
+  .cat { display: grid; gap: .75rem; padding-block: 1.1rem; border-bottom: 1px solid var(--color-border); }
+  @media (min-width: 760px) { .cat { grid-template-columns: 1fr auto; align-items: center; gap: 2rem; } }
+  .cat[hidden] { display: none; }
+  .cat h3 { font-size: var(--step-1); line-height: 1.2; }
+  .cat__src { margin-top: .2rem; font-size: var(--step--1); color: var(--color-text-muted); }
+  .cat__actions { display: flex; flex-wrap: wrap; gap: .5rem 1.25rem; align-items: center; }
+  .cat__open, .cat__ask { display: inline-flex; align-items: center; min-height: 2.75rem; font-weight: 600; }
+  .cat__open { padding-inline: 1rem; border: 1px solid var(--color-accent); border-radius: var(--radius-sm); color: var(--color-accent-text); text-decoration: none; }
+  .cat__open:hover { background: var(--color-surface); }
+  .cat__ask { color: var(--color-text); text-underline-offset: .25em; }
+
+  /* Presupuesto */
+  .quote { background: var(--color-text); color: var(--color-bg); }
+  .quote__grid { display: grid; gap: 2.5rem; }
+  @media (min-width: 960px) { .quote__grid { grid-template-columns: .8fr 1.2fr; gap: 4rem; } }
+  .quote__intro p { margin-top: 1rem; color: oklch(0.88 0.02 300); max-width: 42ch; }
+  .steps { margin-top: 1.75rem; display: grid; gap: .9rem; counter-reset: s; }
+  .steps li { counter-increment: s; display: flex; gap: .8rem; align-items: center; font-weight: 600; }
+  .steps li::before { content: counter(s); display: grid; place-items: center; flex: none; width: 2rem; height: 2rem; border-radius: 50%; background: oklch(0.80 0.10 300); color: var(--color-text); font-variant-numeric: tabular-nums; }
+  .quote__alt a { color: var(--color-bg); font-weight: 600; }
+  .form { background: var(--color-bg); color: var(--color-text); border-radius: var(--radius-lg); padding: clamp(1.25rem, 3vw, 2.25rem); display: grid; gap: 1rem; }
+  .form__row { display: grid; gap: 1rem; }
+  @media (min-width: 640px) { .form__row { grid-template-columns: 1fr 1fr; } }
+  .field { display: grid; gap: .35rem; align-content: start; }
+  .field label { font-weight: 600; font-size: var(--step--1); }
+  .field input, .field select, .field textarea { width: 100%; min-height: 3rem; padding: .7rem .85rem; border: 1px solid var(--color-border); border-radius: var(--radius-sm); background: var(--color-bg); font: inherit; color: inherit; }
+  .field textarea { resize: vertical; }
+  .field input::placeholder, .field textarea::placeholder { color: var(--color-text-muted); }
+  .field input:focus-visible, .field select:focus-visible, .field textarea:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 1px; border-color: var(--color-focus); }
+  .field [aria-invalid="true"] { border-color: var(--color-danger); }
+  .field__error { color: var(--color-danger); font-size: var(--step--1); font-weight: 600; }
+  .field__error:empty { display: none; }
+  .field__hint { color: var(--color-text-muted); font-size: var(--step--1); }
+  .form__summary { padding: .75rem 1rem; border: 1px solid var(--color-danger); border-radius: var(--radius-sm); color: var(--color-danger); font-weight: 600; }
+  .form__actions { display: flex; flex-wrap: wrap; gap: .75rem; }
+  .btn-send { display: inline-flex; align-items: center; justify-content: center; gap: .5rem; min-height: 3.25rem; padding-inline: 1.5rem; border-radius: var(--radius-sm); background: var(--color-accent); color: var(--color-on-accent); font-weight: 700; cursor: pointer; transition: filter var(--duration-fast); }
+  .btn-send:hover { filter: brightness(.93); }
+  .btn-send--alt { background: transparent; color: var(--color-accent-text); border: 1px solid var(--color-accent); }
+  .btn-send--alt:hover { background: var(--color-surface); filter: none; }
+  .form__done { font-weight: 600; color: var(--color-success); }
+  .form__done:empty { display: none; }
+
+  /* Contacto */
+  .contact { display: grid; gap: 2.5rem; }
+  @media (min-width: 960px) { .contact { grid-template-columns: 1fr 1fr; gap: 4rem; } }
+  .contact__about { margin-top: 1rem; color: var(--color-text-muted); max-width: 52ch; }
+  .contact__addr { margin-top: 1.5rem; font-style: normal; font-weight: 600; }
+  .contact__list { margin-top: 1.25rem; display: grid; gap: .6rem; }
+  .contact__list li > span:first-child { display: inline-block; min-width: 6.5rem; color: var(--color-text-muted); }
+  .contact__list a { color: var(--color-accent-text); font-weight: 600; }
+  .contact__hours { margin-top: 1.75rem; max-width: 26rem; }
+
+  /* Visor */
+  .lb { width: min(92vw, 52rem); max-height: 92dvh; padding: 0; border: 0; border-radius: var(--radius-lg); background: var(--color-bg); color: var(--color-text); box-shadow: var(--shadow-lg); overflow: visible; }
+  .lb::backdrop { background: oklch(0.24 0.05 300 / 0.72); }
+  .lb figure { margin: 0; padding: clamp(1rem, 3vw, 2rem); display: grid; gap: 1rem; }
+  .lb img { width: 100%; height: auto; max-height: 72dvh; object-fit: contain; }
+  .lb figcaption { display: flex; justify-content: space-between; gap: 1rem; font-weight: 600; }
+  .lb__count { color: var(--color-text-muted); font-variant-numeric: tabular-nums; }
+  .lb__btn { position: absolute; display: grid; place-items: center; width: 2.75rem; height: 2.75rem; border-radius: 50%; background: var(--color-bg); border: 1px solid var(--color-border); color: var(--color-text); cursor: pointer; box-shadow: var(--shadow-sm); }
+  .lb__btn:hover { border-color: var(--color-accent); color: var(--color-accent-text); }
+  .lb__close { top: .75rem; right: .75rem; }
+  .lb__prev { left: .75rem; top: 50%; translate: 0 -50%; }
+  .lb__next { right: .75rem; top: 50%; translate: 0 -50%; }
+</style>
+
+<script>
+  // Precarga del formulario desde trabajos y catálogos
+  const form = document.querySelector<HTMLFormElement>("#quote-form")!;
+  const tipo = form.querySelector<HTMLSelectElement>("#f-tipo")!;
+  const ref = form.querySelector<HTMLInputElement>("#f-ref")!;
+  document.addEventListener("click", (e) => {
+    const a = (e.target as Element).closest<HTMLAnchorElement>("[data-prefill-ref]");
+    if (!a) return;
+    tipo.value = a.dataset.prefillType ?? "";
+    ref.value = a.dataset.prefillRef ?? "";
+    setTimeout(() => form.querySelector<HTMLInputElement>("#f-nombre")!.focus({ preventScroll: true }), 400);
+  });
+
+  // Filtros de catálogos (también desde la tira de categorías del hero)
+  const buttons = [...document.querySelectorAll<HTMLButtonElement>(".filter")];
+  const rows = [...document.querySelectorAll<HTMLElement>("[data-catalogs] .cat")];
+  const applyFilter = (f: string) => {
+    buttons.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.filter === f)));
+    rows.forEach((r) => (r.hidden = f !== "todos" && r.dataset.group !== f));
+  };
+  buttons.forEach((b) => b.addEventListener("click", () => applyFilter(b.dataset.filter!)));
+  document.querySelectorAll<HTMLAnchorElement>("[data-goto-filter]").forEach((a) => a.addEventListener("click", () => applyFilter(a.dataset.gotoFilter!)));
+
+  // Envío: compone el mensaje y abre WhatsApp o el correo
+  const fields = { nombre: "#f-nombre", tipo: "#f-tipo", uds: "#f-uds", msg: "#f-msg" } as const;
+  const summary = form.querySelector<HTMLElement>("[data-summary]")!;
+  const done = form.querySelector<HTMLElement>("[data-done]")!;
+  const setErr = (sel: string, msg: string) => {
+    const el = form.querySelector<HTMLInputElement>(sel)!;
+    const out = document.getElementById(el.getAttribute("aria-describedby")!)!;
+    out.textContent = msg;
+    el.setAttribute("aria-invalid", String(Boolean(msg)));
+    return msg ? el : null;
+  };
+  form.addEventListener("submit", (e) => {
+    e.preventDefault();
+    const via = ((e as SubmitEvent).submitter as HTMLButtonElement | null)?.dataset.via ?? "wa";
+    const v = (sel: string) => form.querySelector<HTMLInputElement>(sel)!.value.trim();
+    const bad = [
+      setErr(fields.nombre, v(fields.nombre) ? "" : "Escribe tu nombre."),
+      setErr(fields.tipo, v(fields.tipo) ? "" : "Elige un tipo de producto (o «Otro»)."),
+      setErr(fields.uds, !v(fields.uds) || Number(v(fields.uds)) >= 1 ? "" : "Las unidades tienen que ser 1 o más."),
+      setErr(fields.msg, v(fields.msg).length >= 10 ? "" : "Cuéntanos un poco más (mínimo 10 caracteres)."),
+    ].filter(Boolean) as HTMLElement[];
+    done.textContent = "";
+    if (bad.length) {
+      summary.hidden = false;
+      summary.textContent = bad.length === 1 ? "Revisa 1 campo marcado en rojo." : `Revisa ${bad.length} campos marcados en rojo.`;
+      bad[0].focus();
+      return;
+    }
+    summary.hidden = true;
+    const lines = [
+      "Hola, quiero pedir presupuesto.",
+      `Nombre: ${v("#f-nombre")}`,
+      v("#f-empresa") && `Empresa: ${v("#f-empresa")}`,
+      `Producto: ${v("#f-tipo")}`,
+      v("#f-ref") && `Referencia: ${v("#f-ref")}`,
+      v("#f-uds") && `Unidades: ${v("#f-uds")}`,
+      v("#f-fecha") && `Para: ${new Date(v("#f-fecha")).toLocaleDateString("es-ES")}`,
+      "",
+      v("#f-msg"),
+    ].filter((l) => l !== "" && l !== false && l !== undefined) as string[];
+    const text = lines.join("\n");
+    if (via === "mail") {
+      location.href = `mailto:${form.dataset.email}?subject=${encodeURIComponent("Presupuesto · " + v("#f-tipo"))}&body=${encodeURIComponent(text)}`;
+      done.textContent = "Hemos abierto tu programa de correo con el mensaje escrito. Si no se abrió, llámanos al 922 266 122.";
+    } else {
+      window.open(`https://wa.me/${form.dataset.wa}?text=${encodeURIComponent(text)}`, "_blank", "noopener");
+      done.textContent = "Hemos abierto WhatsApp con tu mensaje: solo falta pulsar enviar. Si no se abrió, llámanos al 922 266 122.";
+    }
+  });
+
+  // Visor de trabajos con flechas, Esc y contador
+  const dlg = document.querySelector<HTMLDialogElement>("[data-lightbox]")!;
+  const thumbs = [...document.querySelectorAll<HTMLButtonElement>("[data-open]")];
+  const img = dlg.querySelector<HTMLImageElement>("[data-lb-img]")!;
+  let cur = 0, opener: HTMLElement | null = null;
+  const show = (i: number) => {
+    cur = (i + thumbs.length) % thumbs.length;
+    const t = thumbs[cur].querySelector("img")!;
+    img.src = t.dataset.full!;
+    img.alt = t.alt;
+    dlg.querySelector("[data-lb-cap]")!.textContent = thumbs[cur].closest(".work")!.querySelector("h3")!.textContent;
+    dlg.querySelector("[data-lb-count]")!.textContent = `${cur + 1} / ${thumbs.length}`;
+  };
+  thumbs.forEach((t, i) => t.addEventListener("click", () => { opener = t; show(i); dlg.showModal(); }));
+  dlg.querySelector("[data-lb-prev]")!.addEventListener("click", () => show(cur - 1));
+  dlg.querySelector("[data-lb-next]")!.addEventListener("click", () => show(cur + 1));
+  dlg.querySelector("[data-lb-close]")!.addEventListener("click", () => dlg.close());
+  dlg.addEventListener("click", (e) => { if (e.target === dlg) dlg.close(); });
+  dlg.addEventListener("keydown", (e) => { if (e.key === "ArrowLeft") show(cur - 1); if (e.key === "ArrowRight") show(cur + 1); });
+  dlg.addEventListener("close", () => opener?.focus());
+</script>
